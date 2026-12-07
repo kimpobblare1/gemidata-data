@@ -107,5 +107,10 @@ git -c push.negotiate=true push origin HEAD:main
 cd /home/claude/auto && git add log && git -c user.name="gemidata-bot" -c user.email="actions@users.noreply.github.com" commit -m "log: YYYY-MM-DD" && git pull --rebase origin automation && git push origin HEAD:automation
 ```
 
+## 참고
+- 토요일 주간 결산은 RUNBOOK_WEEKLY.md.
+- design_fixes.py는 모든 페이지 하단에 소개·개인정보처리방침·문의하기 링크를 자동으로 붙인다(애드센스 대비). 지우지 말 것.
+- 본문은 데이터 표만 나열하지 말고 해석 문단을 충분히(공백 제외 1,500자 이상) 쓴다. 자동 생성 티 나는 상투구 반복 금지(애드센스 저품질 판정 예방).
+
 ## 실패했을 때
 - 어느 단계든 막히면 사이트에 반쯤 만든 것을 push하지 않는다. SendUserMessage로 "오늘 마감 글 자동 발행이 ○○ 단계에서 멈췄어요" + 이유 한 줄을 보낸다.

@@ -112,6 +112,23 @@ def summary_box(s):
     j = s.index('</div>\n  </div>', i) + len('</div>\n  </div>')
     return s[:j] + '\n' + box + s[j:]
 
+
+# ---------- 애드센스 대비 (2026-12-07) ----------
+LEGAL = ('<a href="/about.html">소개</a>\n    <a href="/privacy.html">개인정보처리방침</a>\n    <a href="/contact.html">문의하기</a>')
+def legal_footer(s):
+    """모든 페이지 하단에 소개·개인정보처리방침·문의하기 링크 (애드센스: 정책 페이지 접근성)"""
+    if 'href="/privacy.html"' in s:
+        return s
+    m = list(re.finditer(r'(<div class="footer-nav">.*?)(\n  </div>)', s, re.S))
+    if m:
+        mm = m[-1]
+        links = [l for l in LEGAL.split('\n    ') if re.search(r'href="([^"]+)"', l).group(1) not in mm.group(1)]
+        return s[:mm.end(1)] + ''.join('\n    ' + l for l in links) + s[mm.end(1):]
+    block = ('<div class="footer-nav gd-legal" style="max-width:860px;margin:40px auto 24px;padding:16px 20px 0;border-top:1px solid #E5E7EB;'
+             'font-size:12.5px;display:flex;gap:16px;flex-wrap:wrap">\n    ' + LEGAL.replace('<a ', '<a style="color:#646A73;text-decoration:none" ') + '\n  </div>\n')
+    i = s.rfind('</body>')
+    return s[:i] + block + s[i:]
+
 def patch_common(s):
     s = s.replace('--text-soft:#8A8F98', '--text-soft:#646A73')
     s = s.replace('--flat:#9AA0A8', '--flat:#6E747D')
@@ -122,6 +139,7 @@ def patch_common(s):
         s = s.replace('</style>', CSS + '</style>', 1)
         s = s.replace('</body>', JS + '</body>', 1)
     s = replace_emoji_in_text(s)
+    s = legal_footer(s)
     return s
 
 def patch_index(s):
