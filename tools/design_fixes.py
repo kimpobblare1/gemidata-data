@@ -114,11 +114,17 @@ def summary_box(s):
 
 
 # ---------- 애드센스 대비 (2026-12-07) ----------
-LEGAL = ('<a href="/about.html">소개</a>\n    <a href="/privacy.html">개인정보처리방침</a>\n    <a href="/contact.html">문의하기</a>')
+LEGAL = ('<a href="/about.html">소개</a>\n    <a href="/data-policy.html">데이터 출처</a>\n    <a href="/privacy.html">개인정보처리방침</a>\n    <a href="/contact.html">문의하기</a>')
 def legal_footer(s):
     """모든 페이지 하단에 소개·개인정보처리방침·문의하기 링크 (애드센스: 정책 페이지 접근성)"""
-    if 'href="/privacy.html"' in s:
+    if 'href="/privacy.html"' in s and 'href="/data-policy.html"' in s:
         return s
+    if 'href="/privacy.html"' in s and 'href="/data-policy.html"' not in s:
+        # 이미 정책 링크 묶음이 있는 페이지: 개인정보처리방침 링크 앞에 '데이터 출처'만 추가
+        m = re.search(r'\n(\s*)<a( style="[^"]*")? href="/privacy\.html">', s)
+        if m:
+            st = m.group(2) or ''
+            return s[:m.start()] + f'\n{m.group(1)}<a{st} href="/data-policy.html">데이터 출처</a>' + s[m.start():]
     m = list(re.finditer(r'(<div class="footer-nav">.*?)(\n  </div>)', s, re.S))
     if m:
         mm = m[-1]
