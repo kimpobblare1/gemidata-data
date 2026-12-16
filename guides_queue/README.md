@@ -6,6 +6,7 @@
 | 2026-12-14(월) | 2026-12-14-cross-stocks-sync-buy-sell-divergence-data |
 | 2026-12-16(수) | 2026-12-16-customer-deposit-vs-kospi-data |
 | 2026-12-18(금) | 2026-12-18-investor-flow-preliminary-vs-final |
+| 2026-12-21(월) | 2026-12-21-corporate-diary-orders-economy |
 | 2026-12-22(화) | 2026-12-22-regular-close-vs-after-market-price |
 
 발행 절차 (예약 작업이 따름):
