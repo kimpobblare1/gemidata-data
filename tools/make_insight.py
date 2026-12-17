@@ -68,4 +68,6 @@ open(sp, 'w', encoding='utf-8').write(s)
 # insights-rss.xml (네이버 서치어드바이저가 새 글을 찾는 파일) — 빠진 글까지 함께 채움
 import subprocess
 subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sync_insights_rss.py'), site], check=True)
+# 홈 '읽을 만한 해설' 칸 갱신
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sync_home_insights.py'), site], check=True)
 print('insight created:', url)
