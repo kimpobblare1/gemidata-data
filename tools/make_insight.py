@@ -11,7 +11,7 @@
    "published":"2026-10-15T23:00:00+09:00"}
 - 기준 head: 가장 최근 인사이트(insights/2026-10-15-kospi-circuit-breaker-history-outlook.html)의 head를 복사해
   title/canonical/og/JSON-LD/게시시각만 교체 (CSS: .bars 가로막대, .dbars 양방향 막대, table.num nowrap 포함)
-- insights.html 목록 최상단 카드 추가, sitemap.xml에 URL 추가 + insights.html lastmod 갱신
+- insights.html 목록 최상단 카드 추가, sitemap.xml에 URL 추가 + insights.html lastmod 갱신, insights-rss.xml 갱신
 """
 import sys, os, re, json
 site, cfgp, bodyp = sys.argv[1:4]
@@ -64,4 +64,8 @@ s = s.replace(m.group(0), f'''  <url>
   </url>
 ''' + m.group(0), 1)
 open(sp, 'w', encoding='utf-8').write(s)
+
+# insights-rss.xml (네이버 서치어드바이저가 새 글을 찾는 파일) — 빠진 글까지 함께 채움
+import subprocess
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sync_insights_rss.py'), site], check=True)
 print('insight created:', url)

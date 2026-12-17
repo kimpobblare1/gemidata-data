@@ -5,6 +5,11 @@
 
 사용자: 비개발자, 개미데이터(gemidata.co.kr) 운영자. 친근한 ~요 말투. Word 파일명은 영문.
 
+## 운영 목표 (2026-12-17 사용자 요청)
+1순위는 애드센스 승인, 2순위는 방문자 늘리기.
+- 글은 양보다 해석과 고유 데이터. 자동 생성 페이지를 대량으로 만들지 않는다. 공시해설 목록 페이지(disclosures.html)는 애드센스 승인 뒤에 추가한다.
+- 새 글은 사이트맵과 RSS(시황=rss.xml, 인사이트=insights-rss.xml)에 꼭 들어가야 한다. validate_site.py가 빠진 글을 찾으면 FAIL을 낸다. 인사이트 RSS는 `tools/sync_insights_rss.py <site>`로 채운다.
+
 ## 절대 지킬 것
 - KIS API 키, GitHub 토큰, HTS ID, 사용자 이메일은 어디에도 쓰거나 출력하지 않는다.
 - About 페이지에 사용자의 유통·영업 경력을 쓰지 않는다.
