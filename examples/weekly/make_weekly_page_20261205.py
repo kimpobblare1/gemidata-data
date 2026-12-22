@@ -188,7 +188,7 @@ body = f'''<div class="wrap">
     <a href="/">홈</a>
     <a href="/market-brief.html">시황분석 목록</a>
     <a href="/flow-archive.html">TOP5 조회</a>
-    <a href="/insights.html">경제인사이트</a>
+    <a href="/insights.html">인사이트</a>
   </div>
 </div>'''
 out = head + body + tail
