@@ -347,11 +347,15 @@ DATA = {
 }
 
 
-def load_charts():
-    """daily_charts.py가 만든 그래프 PNG (없으면 빈 dict → 그래프 없이 생성)"""
+def load_charts(chart_dir=None):
+    """daily_charts.py가 만든 그래프 PNG (없으면 빈 dict → 그래프 없이 생성)
+    주간 원고: B.load_charts('/home/claude/charts_weekly_YYYYMMDD')"""
     import json, os, re
-    m = re.search(r'(\d{8})', DATA['outName'])
-    f = f'/home/claude/charts_{m.group(1)}/charts.json' if m else ''
+    if chart_dir:
+        f = os.path.join(chart_dir, 'charts.json')
+    else:
+        m = re.search(r'(\d{8})', DATA['outName'])
+        f = f'/home/claude/charts_{m.group(1)}/charts.json' if m else ''
     if not f or not os.path.exists(f):
         return {}
     return {c['n']: c for c in json.load(open(f, encoding='utf-8'))}
