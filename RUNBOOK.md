@@ -54,14 +54,25 @@
    - 본문 첫 문장·요약에도 "마감" 단어를 자연스럽게 1~2회.
 4. config `/home/claude/config_YYYYMMDD.json` (examples/config_example_20261204.json 형식):
    date, prev, (list_anchor 있으면 포함), title(=H1), excerpt(2문장), rss_desc(2문장), kospi_idx/up|down, kospi_pct("▲0.57%"), kosdaq_idx, kosdaq_pct, remove_index_card, rss_prev_title_prefix.
-5. 실행:
+5. 실행 (그래프는 site_fill 바로 다음, daily_anc_update 전):
    ```
    python3 /home/claude/site_fill_YYYYMMDD.py
+   python3 /home/claude/handoff/tools/daily_charts.py /home/claude/site /home/claude/gd /home/claude/facts_YYYYMMDD.json YYYY-MM-DD
    python3 /home/claude/handoff/tools/daily_anc_update.py /home/claude/site /home/claude/config_YYYYMMDD.json
    python3 /home/claude/handoff/tools/validate_site.py /home/claude/site
    ```
    daily_anc_update가 끝에 design_fixes(아이콘·한눈에 보기 박스)를 자동 적용한다. validate가 OK가 아니면 고치고 다시.
-6. 390px 스크린샷(Playwright, http.server)으로 새 페이지 상단·표가 깨지지 않는지 본다.
+6. 390px 스크린샷(Playwright, http.server)으로 새 페이지 상단·표가 깨지지 않는지 본다. 그래프(#chart1~3)도 요소 스크린샷으로 한 번 보고, PNG(/home/claude/charts_YYYYMMDD/chart*.png)도 Read로 열어 글자 겹침·잘림이 없는지 확인한다.
+
+### 3-1. 그래프 (2026-12-23 사용자 요청: 시황글마다 그래프 2~3개로 가독성 높이기)
+- `tools/daily_charts.py`가 3개를 만든다. 숫자는 모두 원천에서 읽고 손으로 넣지 않는다.
+  - chart1 최근 10거래일 코스피 종가 + 외국인·기관 순매수: 발행된 일간 글의 지수 박스·투자자별 표(=그날 확정치)를 읽는다. 그래서 site_fill로 오늘 글을 먼저 만든 뒤 실행한다.
+  - chart2 오늘 외국인·기관 TOP5(facts, ★=교차 종목)
+  - chart3 시장 신용융자잔고 최근 20거래일(gd/credit-trend.json + facts.marketCredit)
+- 사이트: 투자자별 표 아래(chart1), TOP5의 "기관" 표 위(chart2), 사이트 전용 '금액 기준' 섹션 앞(chart3)에 `<figure class="gd-chart">`로 들어간다. 다시 돌려도 중복되지 않는다.
+- chart1은 일간 글이 5개 미만이거나 오늘 표를 못 읽으면 빠진다(그래프 2개). 그래도 2개 미만이면 실패로 보고 사용자에게 알린다.
+- 본문(site_fill·DATA)에 그래프를 읽는 문장을 한두 번 넣는다. 예: "위 그래프처럼 외국인은 10거래일 내내 팔았고…" — 그래프와 본문 숫자가 같은지 확인.
+- 디자인 규칙: 이중 축 금지(패널 분리), 상승=빨강 #D42A36·하락=파랑 #2563EB, 선=틸 #0A7A70, 라벨은 끝값·핵심값만.
 
 ## 4. 배포 (확인 없이 바로)
 ```
@@ -86,11 +97,12 @@ git -c push.negotiate=true push origin HEAD:main
   python3 /home/claude/handoff/build_daily.py
   ```
   → /mnt/user-data/outputs/briefs_YYYYMMDD.docx. outName·dateFull·title(네이버 제목, "코스피 마감" 포함) 확인.
+  build_daily.py가 /home/claude/charts_YYYYMMDD/charts.json을 읽어 그래프를 ①(지수와 수급 끝)·②(TOP5 제목 아래)·④(공매도·신용 끝)에 자동으로 넣는다. PDF 확인 때 그래프가 들어갔는지 본다.
 - 요령은 examples/blog_reply_template.md 아래 "워드 DATA 작성 요령". hashtags 10개, 첫 태그 #코스피마감.
 - soffice로 PDF 변환해 페이지가 깨지지 않는지 확인.
 
 ## 6. 사용자에게 보내기
-1. SendUserFile: briefs_YYYYMMDD.docx (status proactive).
+1. SendUserFile: briefs_YYYYMMDD.docx와 그래프 PNG(chart1~3.png)를 한 번에 (status proactive). 워드 그림이 네이버 붙여넣기에서 빠질 수 있어 PNG를 따로 준다.
 2. SendUserMessage 한 통 (친근한 ~요, 짧게):
    - 첫 줄: "M/D(요일) 코스피 마감 글 사이트에 올렸어요" + 사이트 주소 https://www.gemidata.co.kr/briefs/YYYY-MM-DD.html
    - 네이버 제목 / 사이트 제목
@@ -99,7 +111,8 @@ git -c push.negotiate=true push origin HEAD:main
      스타일은 요일로 돌린다: 월 ① 실사 임팩트형 / 화 ② 팝 컬러 3D형 / 수 ③ 속보·경고형 / 목 ④ 대비 분할형 / 금 ⑤ 인물 리액션형.
      단, 그날 장 성격과 너무 안 맞으면 바꿔도 되지만 직전 영업일(log/)과 같은 스타일·배경색은 피한다.
      B 아래에 편집툴 문구 한 줄.
-   - 섹션별 사진 프롬프트 5개(한글)
+   - 📈 그래프 자리 안내 한 줄: chart1→①, chart2→② 제목 아래, chart3→④ 끝 (원고에도 들어가 있음)
+   - 섹션별 사진 프롬프트 5개(한글). 그래프가 들어가는 ①·②·④ 자리 사진은 선택 사항이라고 적는다.
    - 태그 10개
    - Sources: 참고 기사 [제목](URL)
    - 마지막 줄: "네이버에 올린 뒤 링크 보내주시면 사이트에 연결해둘게요."
@@ -107,7 +120,7 @@ git -c push.negotiate=true push origin HEAD:main
    `python3 /home/claude/handoff/tools/add_naver_link.py /home/claude/site briefs/YYYY-MM-DD.html <URL>` → validate → 4단계처럼 commit("brief: YYYY-MM-DD 네이버 링크")·pull --rebase·push → "연결해뒀어요" 한 줄.
 
 ## 7. 기록
-`log/YYYY-MM-DD.md`에 사이트 제목, 네이버 제목, 썸네일 스타일·배경색, 커밋 해시를 3~5줄로 적고 automation 브랜치에 커밋·push:
+`log/YYYY-MM-DD.md`에 사이트 제목, 네이버 제목, 썸네일 스타일·배경색, 그래프 개수, 커밋 해시를 3~5줄로 적고 automation 브랜치에 커밋·push:
 ```
 cd /home/claude/auto && git add log && git -c user.name="gemidata-bot" -c user.email="actions@users.noreply.github.com" commit -m "log: YYYY-MM-DD" && git pull --rebase origin automation && git push origin HEAD:automation
 ```

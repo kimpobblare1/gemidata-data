@@ -7,6 +7,7 @@
 - 표 너비는 DXA(절대 트윕) 단위 / 헤더 셀 shading은 fill만 (type SOLID 금지)
 - 사용법: DATA 블록만 그날 데이터로 교체 → python3 build_daily.py
 - 사이트 전용 '금액 TOP5' 표는 워드에 넣지 않는다 (네이버 글과 사이트 글 차별화)
+- [12-23] /home/claude/charts_YYYYMMDD/charts.json 이 있으면 그래프 PNG를 ①·②·④ 섹션에 자동 삽입
 - [09-27 검토] DATA['meaning'] 마지막 문단은 매일 다른 표현으로 쓸 것.
   아래 샘플의 '다만 이는 하나의 해석일 뿐이에요'는 애드센스 반려 원인으로 지목된 상투구이므로 그대로 복사 금지 (README 4-1)
 """
@@ -346,8 +347,29 @@ DATA = {
 }
 
 
+def load_charts():
+    """daily_charts.py가 만든 그래프 PNG (없으면 빈 dict → 그래프 없이 생성)"""
+    import json, os, re
+    m = re.search(r'(\d{8})', DATA['outName'])
+    f = f'/home/claude/charts_{m.group(1)}/charts.json' if m else ''
+    if not f or not os.path.exists(f):
+        return {}
+    return {c['n']: c for c in json.load(open(f, encoding='utf-8'))}
+
+
+def add_chart(doc, charts, n):
+    c = charts.get(n)
+    if not c:
+        return
+    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.add_run().add_picture(c['png'], width=Cm(15))
+    p.paragraph_format.space_after = Pt(2)
+    add_para(doc, [{'text': '📊 ' + c['title'], 'color': GRAY, 'size': 9}], align=WD_ALIGN_PARAGRAPH.CENTER, space_after=12)
+
+
 def build():
     doc = Document()
+    charts = load_charts()
     for section in doc.sections:
         section.left_margin = Cm(2)
         section.right_margin = Cm(2)
@@ -369,8 +391,10 @@ def build():
     make_table(doc, ['구분', '개인', '외국인', '기관'], DATA['flowRows'], [2.5, 3.2, 3.2, 3.2], flow_cell_style)
     doc.add_paragraph()
     add_para(doc, DATA['indexComment'], space_after=10)
+    add_chart(doc, charts, 1)
 
     add_h2(doc, '② 기관·외국인 순매수·순매도 TOP5')
+    add_chart(doc, charts, 2)
     add_h3(doc, '기관 순매수 TOP5'); make_rank_table(doc, DATA['instBuy'], UP); doc.add_paragraph()
     add_h3(doc, '기관 순매도 TOP5'); make_rank_table(doc, DATA['instSell'], DOWN); doc.add_paragraph()
     add_para(doc, DATA['instComment'], space_after=10)
@@ -393,6 +417,7 @@ def build():
     doc.add_paragraph()
     add_note_box(doc, DATA['note'])
     add_para(doc, DATA['shortComment'], space_after=10)
+    add_chart(doc, charts, 3)
     add_site_link_box(doc)  # 네이버→사이트 유도 (링크는 사용자가 직접 삽입)
 
     add_h2(doc, '⑤ 데이터 해석과 관전 포인트')
