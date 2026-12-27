@@ -19,6 +19,7 @@ const axios = require('axios');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { writeGameMarket } = require('./game-market'); // 합병개미 디펜스용 시세 파일
 
 const OUT_DIR = path.resolve(process.env.OUT_DIR || 'out');      // data 브랜치 내용이 풀리는 폴더
 const CACHE_DIR = path.resolve(process.env.CACHE_DIR || '.cache'); // 토큰 캐시 폴더 (actions/cache로 보존)
@@ -780,6 +781,8 @@ async function main() {
   // 기관/외국인 TOP5 날짜별 아카이브 (TOP5 조회 페이지용) — 오늘이 실제 거래일일 때만 저장
   const todayStr = todayKST();
   const lastTradeDate = raw.kospi?.output2?.[0]?.stck_bsop_date;
+  try { writeGameMarket(OUT_DIR, data, lastTradeDate); } // 실패해도 개미데이터 저장에는 영향 없음
+  catch (err) { console.error('[게임 시세] 저장 실패:', err.message); }
   if (!lastTradeDate || lastTradeDate === todayStr) {
     writeJson(`flow-archive/${todayStr}.json`, { ok: true, data: {
       date: todayStr, updatedAt: data.updatedAt,
