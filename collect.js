@@ -781,7 +781,7 @@ async function main() {
   // 기관/외국인 TOP5 날짜별 아카이브 (TOP5 조회 페이지용) — 오늘이 실제 거래일일 때만 저장
   const todayStr = todayKST();
   const lastTradeDate = raw.kospi?.output2?.[0]?.stck_bsop_date;
-  try { writeGameMarket(OUT_DIR, data, lastTradeDate); } // 실패해도 개미데이터 저장에는 영향 없음
+  try { await writeGameMarket(OUT_DIR, data, lastTradeDate, createKisCaller(appKey, appSecret, token)); } // 실패해도 개미데이터 저장에는 영향 없음
   catch (err) { console.error('[게임 시세] 저장 실패:', err.message); }
   if (!lastTradeDate || lastTradeDate === todayStr) {
     writeJson(`flow-archive/${todayStr}.json`, { ok: true, data: {
