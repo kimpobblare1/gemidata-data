@@ -214,7 +214,8 @@ def chart2(facts):
         y0 = y
         for nm, v in items:
             star = ' ★' if nm in cross else ''
-            out.append(text(NAMEW - 8, y + bh - 2, nm + star, 11, INK, 'end'))
+            disp = nm if len(nm) <= 9 else nm[:7] + '…'  # 긴 종목명 잘림 방지
+            out.append(text(NAMEW - 8, y + bh - 2, disp + star, 11, INK, 'end'))
             x1 = mid + v / m * half
             c = UP if v > 0 else DOWN
             out.append(f'<path d="{hbar_path(mid, x1, y, bh)}" fill="{c}"><title>{title} {nm} {fmt_eok(v)}억</title></path>')
