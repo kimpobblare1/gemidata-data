@@ -52,12 +52,23 @@ git pull --rebase origin main && git -c push.negotiate=true push origin HEAD:mai
 ```
 충돌 시 RUNBOOK.md 4단계와 같이 처리. `git ls-remote origin main` == `git rev-parse HEAD` 확인.
 
-## 4. 사용자에게 보내기 (SendUserMessage 한 통 + PushNotification)
+## 4. 네이버 원고(docx) 만들기 (2026-12-29 사용자 요청)
+1. examples/dart/naver_20261229.json 형식으로 `/home/claude/dart_YYYYMMDD/naver.json` 작성:
+   outName=`dart_YYYYMMDD.docx`(영문), label, title(네이버 제목 20~35자, 홈판형·질문형 가능, 사이트 제목과 다르게), keywords(부제 5개),
+   intro(네이버 독자에게 말 거는 첫 문단, 사이트 도입 문단과 겹치지 않게), siteUrl, closing(댓글 유도 질문, 매번 다르게), hashtags(10개, 첫 태그는 주제 핵심어, 마지막 #개미데이터)
+2. `python3 /home/claude/handoff/tools/insight_to_docx.py /home/claude/site/insights/<slug>.html /home/claude/dart_YYYYMMDD/naver.json`
+   → /mnt/user-data/outputs/dart_YYYYMMDD.docx (본문·표는 사이트 글에서 자동 변환, 사이트 유도 박스 포함)
+3. soffice로 PDF 변환해 페이지·표가 깨지지 않는지 확인.
+
+## 4-1. 사용자에게 보내기 (SendUserFile + SendUserMessage 한 통 + PushNotification)
+- SendUserFile: dart_YYYYMMDD.docx (status proactive)
 - 첫 줄: "M/D(요일) 공시 해설 글 올렸어요" + https://www.gemidata.co.kr/insights/<slug>.html
-- 사이트 제목 / 3줄 요약
-- 네이버용 제목(20~35자, 홈판형) + 태그 10개 + 홈판 썸네일 A·B 프롬프트(naver-blog-writer 5-B 형식, 시황글과 다른 배경색)
+- 사이트 제목 / 네이버 제목 / 3줄 요약
+- 홈판 썸네일 A(글자 포함)·B(배경형) 프롬프트 — 생략 금지. naver-blog-writer 5-B 형식, 그날 시황글과 다른 스타일·배경색. B 아래 편집툴 문구 한 줄.
+- 섹션별 사진 프롬프트(한글, h2 수만큼)
+- 태그 10개
 - Sources: DART 원문·기사 [제목](URL)
-- 마지막 줄: "네이버에도 올리실 거면 원고(docx)로 만들어 드릴게요."
+- 마지막 줄: "네이버에 올린 뒤 링크 보내주시면 사이트 글에 연결해둘게요." (링크를 받으면 add_naver_link.py로 insights/<slug>.html에 넣고 배포)
 
 ## 5. 기록
 `log/dart/YYYY-MM-DD.md`에 주제, slug, 사용 공시 rcpNo, 커밋 해시를 3~5줄로 적고 automation 브랜치에 커밋·push(RUNBOOK.md 7단계와 같은 방법, 메시지 "log: dart YYYY-MM-DD").
