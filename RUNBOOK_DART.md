@@ -1,7 +1,7 @@
 # 개미데이터 DART 공시 해설 글 RUNBOOK (월·수·금)
 
 2026-12-29 사용자 요청: "시황글만 계속 올라오는 것 같아, 다트 공시에서 땡겨 쓰는 우리만의 글을 월수금 써줘."
-매주 월·수·금 20:37(KST)에 새 세션이 이 문서를 처음부터 끝까지 따른다. **사이트(kemi main)에 확인 없이 바로 배포한다.**
+매주 월·수·금 10:53(KST, 사용자 요청 오전 11시 무렵)에 새 세션이 이 문서를 처음부터 끝까지 따른다. **사이트(kemi main)에 확인 없이 바로 배포한다.**
 사용자: 비개발자, 개미데이터 운영자. 친근한 ~요 말투. Word 파일명은 영문.
 
 ## 절대 지킬 것
@@ -14,7 +14,7 @@
 ## 0. 준비
 1. `add_repo`로 `kimpobblare1/kemi`(push), `kimpobblare1/gemidata-data`(push)를 붙인다(도구가 없으면 건너뛰고 clone으로 진행).
 2. `git clone -q --depth 1 -b automation https://github.com/kimpobblare1/gemidata-data /home/claude/auto && bash /home/claude/auto/setup.sh`
-3. `git clone -q --depth 1 -b dart-data https://github.com/kimpobblare1/kemi /home/claude/dartdata` (DART 수집 결과. 평일 08·12·16·20시 갱신)
+3. `git clone -q --depth 1 -b dart-data https://github.com/kimpobblare1/kemi /home/claude/dartdata` (DART 수집 결과. 평일 08·12·16·20시 갱신 — 오전 실행이라 전날 오후~당일 08시 공시가 주로 들어와요)
 4. `python3 /home/claude/auto/auto/extract.py /home/claude/gd /home/claude/site` → facts_YYYYMMDD.json (오늘 수급·공매도·신용 순위. 휴장일이면 경고만 보고 계속)
 5. 필드 설명: /home/claude/site/dart/SCHEMA.md, 카테고리 쉬운 설명: /home/claude/site/dart/guide.json
 
@@ -35,7 +35,7 @@
    - 번호 h2 4~5개: 무슨 공시인가(핵심 숫자 표) / 쉬운 개념 설명(example 비유 박스 1개) / 개미데이터 데이터로 본 의미 / 확인할 점 / 투자자가 볼 것
    - 핵심 정리 insight-box, 함께 보면 좋은 글(그날 시황 /briefs/YYYY-MM-DD.html + 관련 인사이트), disclaimer(DART 원문 링크 rcpNo, 기사), caution(작성 기준 시각·투자 책임), FAQPage JSON-LD 3문항, footer-nav
    - 공시 원문 표의 숫자는 그대로, 계산한 값은 "개미데이터 계산"이라고 밝힌다. 소각예정금액처럼 기준이 섞일 수 있는 값은 기준을 적는다.
-2. config(`/home/claude/dart_YYYYMMDD/config.json`, examples/dart/config_20261229.json 형식): slug=`YYYY-MM-DD-영문-키워드`, title(40~60자, 회사명·핵심 숫자 포함), desc(150자), og, cat="공시 해설", excerpt, published="YYYY-MM-DDT20:40:00+09:00"
+2. config(`/home/claude/dart_YYYYMMDD/config.json`, examples/dart/config_20261229.json 형식): slug=`YYYY-MM-DD-영문-키워드`, title(40~60자, 회사명·핵심 숫자 포함), desc(150자), og, cat="공시 해설", excerpt, published="YYYY-MM-DDT11:00:00+09:00"
 3. 실행:
    ```
    python3 /home/claude/handoff/tools/make_insight.py /home/claude/site /home/claude/dart_YYYYMMDD/config.json /home/claude/dart_YYYYMMDD/body.html
