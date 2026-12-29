@@ -6,7 +6,9 @@ site, p, url = sys.argv[1:4]
 fp = os.path.join(site, p)
 s = open(fp, encoding='utf-8').read()
 a = '  <div class="post-nav">'
-assert s.count(a) == 1, 'post-nav 없음'
+if s.count(a) != 1:  # 인사이트(공시 해설) 글은 post-nav 대신 footer-nav 위에 넣는다
+    a = '  <div class="footer-nav">'
+assert s.count(a) == 1, 'post-nav/footer-nav 없음'
 assert 'blog.naver' not in s, '이미 네이버 링크 있음'
 s = s.replace(a, f'''  <div class="disclaimer">
     <span class="gi gi-pen" aria-hidden="true"></span>이 글은 <a href="{url}" target="_blank" rel="noopener noreferrer">네이버 블로그</a>에서도 보실 수 있어요.
